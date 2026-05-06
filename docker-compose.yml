@@ -1,0 +1,57 @@
+# docker-compose.yml — runs Postgres + Redis + backend + frontend together.
+#
+# What: wires containers on a shared Docker network with sensible defaults.
+# Why: this matches the assignment requirement for multi-container local deployment.
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: aiapp
+      POSTGRES_PASSWORD: aiapp
+      POSTGRES_DB: aiapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://aiapp:aiapp@db:5432/aiapp
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      OPENAI_EMBED_MODEL: ${OPENAI_EMBED_MODEL:-text-embedding-3-small}
+      OPENAI_TRANSCRIBE_MODEL: ${OPENAI_TRANSCRIBE_MODEL:-whisper-1}
+      UPLOAD_DIR: /app/storage/uploads
+    volumes:
+      - backend_storage:/app/storage
+    depends_on:
+      - db
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Browser calls your host machine's port 8000 (mapped from the backend container).
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  backend_storage:

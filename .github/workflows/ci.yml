@@ -1,0 +1,66 @@
+# ci.yml — GitHub Actions pipeline for tests + coverage enforcement.
+#
+# What: installs Python deps, runs pytest with coverage, fails if coverage < 95%.
+# Why: the assignment requires CI and a strict automated quality gate.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: aiapp
+          POSTGRES_PASSWORD: aiapp
+          POSTGRES_DB: aiapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aiapp -d aiapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests with coverage (>= 95%)
+        env:
+          DATABASE_URL: postgresql://aiapp:aiapp@localhost:5432/aiapp
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: ci-test-secret-key-please-change-1234567890
+          OPENAI_API_KEY: sk-test-dummy
+          OPENAI_CHAT_MODEL: gpt-4o-mini
+          OPENAI_EMBED_MODEL: text-embedding-3-small
+          OPENAI_TRANSCRIBE_MODEL: whisper-1
+          UPLOAD_DIR: ./ci_uploads
+        run: |
+          pytest --cov=. --cov-config=.coveragerc --cov-report=term-missing

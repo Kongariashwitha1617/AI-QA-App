@@ -1,0 +1,103 @@
+/**
+ * index.css — global styles entrypoint for the React app.
+ *
+ * What: imports Tailwind's layers so utility classes work in JSX.
+ * Why: keeps styling consistent without writing lots of custom CSS.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-[#0a0d1a] text-slate-100;
+    overflow-x: hidden;
+  }
+
+  #root {
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .bg-blur {
+    filter: blur(20px) brightness(0.3);
+  }
+
+  .login-brand {
+    font-family: "Playfair Display", serif;
+  }
+
+  .login-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 40px 36px;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .panel-pad {
+    padding: clamp(14px, 3vw, 24px);
+  }
+
+  .tap-target {
+    min-height: 44px;
+  }
+
+  .login-title-clamp {
+    font-size: clamp(18px, 4vw, 22px);
+  }
+
+  .dashboard-title-clamp {
+    font-size: clamp(18px, 4vw, 28px);
+  }
+}
+
+@media (min-width: 769px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1025px) {
+  .dashboard-grid {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .bg-blur {
+    filter: none;
+    background: #0a0d1a;
+  }
+
+  .hide-mobile-subtitle {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .hover-scale:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+}
