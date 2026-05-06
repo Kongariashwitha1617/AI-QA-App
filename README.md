@@ -182,12 +182,6 @@ pytest --cov=. --cov-config=.coveragerc --cov-report=term-missing
 
 Coverage is enforced at **>= 95%** for application modules (tests are excluded via `backend/.coveragerc`).
 
-## Walkthrough video (assignment deliverable)
-
-Record a walkthrough explaining functionality and code, then paste your link here:
-
-- **Video link**: `https://www.youtube.com/REPLACE_ME` (or Google Drive)
-
 ## Repository layout note (important for CI)
 
 The included GitHub Actions workflow assumes the **git repository root is the `ai-qa-app/` folder** (the folder that contains `backend/`, `frontend/`, and `docker-compose.yml`). If you instead commit a parent folder, update `working-directory` in `.github/workflows/ci.yml`.
